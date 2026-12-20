@@ -3,14 +3,26 @@
 Digital Notary is a blockchain application for land registry audit.
 It stores only document hashes and metadata on-chain, while document content can be stored in IPFS.
 
-![Architektura i przeplyw danych](docs/architektura-przeplyw-danych.png)
+**Stack:** Solidity 0.8.24 · Hardhat · ethers.js 6 · React 19 · Vite · Tailwind CSS · IPFS (Pinata) · MetaMask
+
+**Highlights**
+
+- Documents are hashed with SHA-256 in the browser, and only the hash goes on-chain
+- Admin and notary roles enforced in the contract, with two-step admin transfer
+- Full audit trail per land registry number, including revocations with a reason
+- Anyone can verify a document, no role needed
+
+## Architecture
+
+![Architecture and data flow (labels in Polish)](docs/architektura-przeplyw-danych.png)
 
 ## Project Structure
 
 ```text
-blockchain-proj/
+digital-notary/
 ├── contracts/DigitalNotary.sol
 ├── scripts/deploy.js
+├── test/DigitalNotary.test.js
 ├── hardhat.config.js
 ├── .env.example
 ├── package.json
@@ -77,6 +89,14 @@ npm run frontend
 ```
 
 Open `http://localhost:5173`.
+
+## Tests
+
+The contract tests cover roles and the document lifecycle:
+
+```bash
+npx hardhat test
+```
 
 ## Local Usage Flow
 
@@ -224,3 +244,9 @@ Set `CONTRACT_ADDRESS` and `EXPECTED_CHAIN_ID = 11155111n` in [frontend/src/conf
 ```bash
 npx hardhat verify --network sepolia <CONTRACT_ADDRESS> <ADMIN_ADDRESS>
 ```
+
+## Known Limitations
+
+- IPFS content is public. The app uploads the full document, so use sample files only, or encrypt documents before upload.
+- Any notary can revoke any document, not only the ones they registered.
+- `VITE_PINATA_JWT` ends up in the browser bundle. Do not set it in a public deployment.
